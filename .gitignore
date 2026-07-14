@@ -16,3 +16,8 @@ Thumbs.db
 # Temporary files
 *.log
 tmp/
+
+# Local dependency cache (vendored runtime files live in assets/vendor/)
+node_modules/
+package-lock.json
+package.json

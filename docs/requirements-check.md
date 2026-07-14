@@ -80,6 +80,31 @@
 - 捕手選択時のウェブ候補: `catcher` のみ。
 - 注文送信で `ORD-000001` が発行され、表面/裏面プレビューが保存されることを確認。
 
+## Blender GLBモデル化
+
+追加要望「Blenderでグローブの3Dモデルを作成」に対応し、Blender 5.1.2 を直接実行してWebGL用GLBモデルを生成しました。
+
+- 使用Blender: `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`
+- 生成スクリプト: `tools/create_glove_model.py`
+- 生成モデル: `assets/models/baseball_glove.glb`
+- 表示方式: Three.js + GLTFLoader + OrbitControls（すべて `assets/vendor/` にローカル同梱）
+- シミュレーターのプレビューに「3Dモデル / 注文画像」タブを追加。
+- 3Dモデルはドラッグ回転、ホイール拡大縮小に対応。
+- パーツ名・マテリアル名に `part_palm`, `part_thumb`, `part_laces` などを含め、シミュレーターの色選択と連動できる構造にしています。
+- 注文画像保存は従来のCanvasを維持し、3Dビューはデザイン確認用として併設しています。
+
+実ブラウザ検証:
+
+- GLB配信: `assets/models/baseball_glove.glb` HTTP 200。
+- WebGL canvas生成: 1。
+- GLBロード完了後 `threeLoading` は削除される。
+- 3D描画ピクセル検査: 355（サンプリング値）。
+- 価格更新: 初期 ¥46,260 → 本体レッド ¥48,460 → 捕手 ¥62,820。
+- 捕手選択時ウェブ候補: `catcher` のみ。
+- 3Dモデル/注文画像タブ切替が動作。
+- 注文送信で `ORD-000001` が発行され、表面/裏面プレビューが保存される。
+- 実行時例外なし。
+
 ## レビュー検証（実ブラウザ / Headless Chrome + CDP）
 
 要件を独立に再抽出したうえで、実ブラウザ（Chrome CDP）で以下を確認しました。

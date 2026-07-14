@@ -66,6 +66,13 @@
         <div class="builder-layout">
           <aside class="preview-sticky" data-reveal>
             <div class="preview-card">
+              <div class="view-mode-tabs" role="tablist" aria-label="プレビュー表示切替">
+                <button class="view-mode-tab" type="button" data-view-mode="three" aria-pressed="true">3Dモデル</button>
+                <button class="view-mode-tab" type="button" data-view-mode="canvas" aria-pressed="false">注文画像</button>
+              </div>
+              <div class="three-stage" id="threeStage" aria-label="3Dグローブモデル。ドラッグで回転、ホイールで拡大縮小できます。">
+                <div class="three-loading" id="threeLoading">3Dモデルを読み込み中…</div>
+              </div>
               <div class="canvas-stage">
                 <canvas id="builderGloveCanvas" class="glove-canvas" data-glove-canvas aria-label="カスタムグローブ完成イメージ（操作画面）"></canvas>
               </div>
@@ -300,8 +307,10 @@
 
   <script src="assets/js/catalog.js"></script>
   <script src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/glove3d.mjs"></script>
 </body>
 </html>
+
 
 
 
