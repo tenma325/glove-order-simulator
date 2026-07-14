@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="野球グローブのオーダーシミュレーション。カラー、ウェブ、刺繍、仕様を選び、注文ID付きで注文できます。">
+  <title>KOSHIEN CRAFT | 野球グローブ オーダーシミュレーター</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="KOSHIEN CRAFT ホーム">KOSHIEN CRAFT<span>ORDER GLOVE</span></a>
+    <nav class="nav" aria-label="メインナビゲーション">
+      <a href="#simulator">シミュレーション</a>
+      <a href="#flow">注文の流れ</a>
+      <a href="#order">注文確定</a>
+      <a href="#admin">管理画面</a>
+      <a class="header-cta" href="#simulator">作成を始める</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="メニューを開閉">☰</button>
+  </header>
+  <div class="mobile-menu" id="mobileMenu" aria-label="モバイルメニュー">
+    <a href="#simulator">シミュレーション</a>
+    <a href="#flow">注文の流れ</a>
+    <a href="#order">注文確定</a>
+    <a href="#admin">管理画面</a>
+    <p class="muted">店舗確認用デモログイン: admin / admin123</p>
+  </div>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner hero-grid">
+        <div class="hero-copy" data-reveal>
+          <p class="eyebrow">Browser order simulation</p>
+          <h1>Custom Glove Studio</h1>
+          <p class="lead">硬式・軟式・ソフトボールに対応。ポジション、モデル、パーツ別カラー、ウェブ形状、芯の硬さ、刺繍までブラウザ上で組み合わせ、完成イメージと合計金額をその場で確認できます。</p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#simulator">グローブをデザインする</a>
+            <a class="outline-btn" href="#admin">店舗管理を確認</a>
+          </div>
+          <div class="hero-stats" aria-label="機能概要">
+            <div><strong>8</strong><span>Parts color control</span></div>
+            <div><strong>10</strong><span>Web / spec choices</span></div>
+            <div><strong>PHP</strong><span>MySQL order backend</span></div>
+          </div>
+        </div>
+        <div class="hero-panel" data-reveal>
+          <div class="preview-orbit" aria-hidden="true">
+          <canvas id="gloveCanvas" class="glove-canvas" data-glove-canvas aria-label="カスタムグローブ完成イメージ"></canvas>
+          </div>
+          <div class="floating-card">
+            <small>LIVE PREVIEW</small>
+            <strong>表面・裏面の完成イメージ</strong>
+            <p>選択を変更するとCanvasのレイヤー描画と合計金額が即時に切り替わります。</p>
+            <div class="price" id="totalPrice">¥0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section builder" id="simulator">
+      <div class="section-inner">
+        <p class="eyebrow">Order configurator</p>
+        <h2 data-reveal>グローブを自由に設計</h2>
+        <div class="builder-layout">
+          <aside class="preview-sticky" data-reveal>
+            <div class="preview-card">
+              <div class="canvas-stage">
+                <canvas id="builderGloveCanvas" class="glove-canvas" data-glove-canvas aria-label="カスタムグローブ完成イメージ（操作画面）"></canvas>
+              </div>
+              <div class="preview-tools">
+                <label>表示面
+                  <select id="viewSelect">
+                    <option value="front">表面</option>
+                    <option value="back">裏面</option>
+                  </select>
+                </label>
+                <button class="ghost-btn" type="button" id="downloadImage">画像を保存</button>
+                <button class="ghost-btn" type="button" id="resetDesign">リセット</button>
+              </div>
+              <div class="order-id-box">
+                <span>次の注文ID</span>
+                <b id="nextOrderId">ORD-000001</b>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-header">
+                <div>
+                  <p class="eyebrow">Estimate</p>
+                  <h3>合計金額</h3>
+                </div>
+                <div class="price" id="totalPriceDuplicate" aria-hidden="true"></div>
+              </div>
+              <ul class="breakdown" id="priceBreakdown"></ul>
+            </div>
+          </aside>
+
+          <div class="configurator">
+            <section class="panel" data-reveal>
+              <h3>1. 種類・ポジション</h3>
+              <div class="choice-grid" id="baseTypeGroup"></div>
+              <div class="choice-grid" id="positionGroup" style="margin-top: 12px;"></div>
+            </section>
+
+            <section class="panel" data-reveal>
+              <h3>2. モデル・サイズ</h3>
+              <div class="form-grid">
+                <label>モデル
+                  <select id="modelSelect"></select>
+                </label>
+                <label>サイズ
+                  <select id="sizeSelect"></select>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel" data-reveal>
+              <h3>3. パーツ別カラー</h3>
+              <p class="muted">親指、指袋、革ひも、縫い糸などを個別に指定できます。特殊カラーは自動で加算されます。</p>
+              <div class="parts-controls" id="partsControls"></div>
+            </section>
+
+            <section class="panel" data-reveal>
+              <h3>4. ウェブ・仕様</h3>
+              <div class="form-grid three">
+                <label>ウェブ形状
+                  <select id="webSelect"></select>
+                </label>
+                <label>ハミダシ
+                  <select id="edgeSelect"></select>
+                </label>
+                <label>芯の硬さ
+                  <select id="coreSelect"></select>
+                </label>
+              </div>
+              <div class="range-stack" style="margin-top: 14px;">
+                <label>角度 <span id="tiltValue">18</span>
+                  <input type="range" min="-45" max="45" value="18" id="tiltRange">
+                </label>
+                <label>ポケット深さ <span id="pocketDepthValue">45</span>
+                  <input type="range" min="0" max="100" value="45" id="pocketDepthRange">
+                </label>
+                <label>仕上げ硬度 <span id="firmnessValue">55</span>
+                  <input type="range" min="0" max="100" value="55" id="firmnessRange">
+                </label>
+              </div>
+            </section>
+
+            <section class="panel" data-reveal>
+              <h3>5. 刺繍・追加オプション</h3>
+              <label class="check"><input type="checkbox" id="embroideryEnabled" checked> 刺繍を入れる</label>
+              <div class="form-grid three" style="margin-top: 14px;">
+                <label>刺繍文字（16文字まで）
+                  <input id="embroideryText" value="KOSHIEN" maxlength="16">
+                </label>
+                <label>書体
+                  <select id="embroideryFont"></select>
+                </label>
+                <label>刺繍色
+                  <select id="embroideryColor"></select>
+                </label>
+              </div>
+              <div class="switches">
+                <label class="check"><input type="checkbox" id="embossing"> 型押し刻印 +¥1,600</label>
+                <label class="check"><input type="checkbox" id="specialLeatherLabel"> 限定レザーラベル +¥1,200</label>
+                <label class="check"><input type="checkbox" id="fastProof"> 優先デザイン確認 +¥900</label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="flow">
+      <div class="section-inner">
+        <p class="eyebrow">Customer flow</p>
+        <h2 data-reveal>お客様側の画面フロー</h2>
+        <div class="flow-grid">
+          <article class="flow-card" data-reveal><b>01</b><h3>種類・ポジション</h3><p>硬式、軟式、ソフトボールと守備位置を選択。ポジション別に適したウェブ候補へ絞り込みます。</p></article>
+          <article class="flow-card" data-reveal><b>02</b><h3>モデル・サイズ</h3><p>モデル別の追加価格とサイズを選択。価格は基本価格に自動反映されます。</p></article>
+          <article class="flow-card" data-reveal><b>03</b><h3>カラー・仕様</h3><p>パーツ色、ウェブ形状、ハミダシ、芯の硬さ、刺繍を指定し、完成イメージを即時確認します。</p></article>
+          <article class="flow-card" data-reveal><b>04</b><h3>注文ID発行</h3><p>注文確定時にORD-000001形式でIDを発行し、注文内容・画像・金額・顧客情報を保存します。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section order-section" id="order">
+      <div class="section-inner">
+        <p class="eyebrow">Confirm order</p>
+        <h2 data-reveal>注文内容を確定</h2>
+        <div class="order-layout">
+          <form class="order-form" id="orderForm" data-reveal>
+            <h3>お客様情報</h3>
+            <div class="form-grid">
+              <label>お名前
+                <input id="customerName" name="customerName" required autocomplete="name">
+              </label>
+              <label>メールアドレス
+                <input id="email" name="email" type="email" required autocomplete="email">
+              </label>
+              <label>電話番号
+                <input id="tel" name="tel" required autocomplete="tel">
+              </label>
+              <label>郵便番号
+                <input id="postal" name="postal" autocomplete="postal-code">
+              </label>
+              <label class="full">住所
+                <input id="address" name="address" autocomplete="street-address">
+              </label>
+              <label class="full">備考
+                <textarea id="note" name="note" placeholder="納期希望、利き手、確認事項など"></textarea>
+              </label>
+            </div>
+            <input type="hidden" id="previewImage" name="previewImage">
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">注文を確定する</button>
+              <a class="outline-btn" href="#simulator">デザインを修正</a>
+            </div>
+            <div class="status-message" id="orderStatus">オンライン決済は行いません。注文受付後、店舗から支払い案内を個別に連絡します。</div>
+          </form>
+          <aside class="order-confirm" data-reveal>
+            <h3>選択内容</h3>
+            <div id="orderSummary"></div>
+            <div class="order-id-box">
+              <span>発行済み注文ID</span>
+              <b id="issuedOrderId">未発行</b>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section admin-section" id="admin">
+      <div class="section-inner">
+        <p class="eyebrow">Staff dashboard</p>
+        <h2 data-reveal>店舗側 管理画面</h2>
+        <div class="admin-layout">
+          <aside class="admin-card" data-reveal>
+            <h3>ログイン</h3>
+            <form id="adminLoginForm">
+              <label>スタッフID
+                <input id="adminId" autocomplete="username" value="admin">
+              </label>
+              <label>パスワード
+                <input id="adminPassword" type="password" autocomplete="current-password" value="admin123">
+              </label>
+              <button class="primary-btn" type="submit" style="width:100%; margin-top: 14px;">ログイン</button>
+            </form>
+            <p id="loginMessage" class="muted">初期デモ: admin / admin123</p>
+            <p class="admin-note">本番ではPHPセッション、password_hash、HTTPS、権限分離を利用します。</p>
+          </aside>
+          <section class="admin-card" id="adminPanel" hidden data-reveal>
+            <div class="admin-tools">
+              <label style="flex:1;">注文ID検索
+                <input id="adminSearch" placeholder="ORD-000001">
+              </label>
+              <button class="ghost-btn" type="button" id="refreshOrders">更新</button>
+            </div>
+            <div class="order-list" id="ordersList"></div>
+            <article id="adminDetail" hidden>
+              <h3 id="detailTitle"></h3>
+              <label>対応状況
+                <select id="orderStatusSelect"></select>
+              </label>
+              <div class="detail-preview-grid">
+                <figure><figcaption>表面</figcaption><img id="detailPreview" class="detail-preview" alt="注文グローブ完成イメージ 表面"></figure>
+                <figure><figcaption>裏面</figcaption><img id="detailBackPreview" class="detail-preview" alt="注文グローブ完成イメージ 裏面"></figure>
+              </div>
+              <div id="detailBody"></div>
+            </article>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tech">
+      <div class="section-inner">
+        <p class="eyebrow">Rental server ready</p>
+        <h2 data-reveal>PHP / MySQLで運用しやすい構成</h2>
+        <div class="tech-grid">
+          <article class="tech-card" data-reveal><h3>設定を一箇所に集約</h3><p>色、パーツ、モデル、価格はassets/js/catalog.jsとMySQLマスタへ集約し、変更・追加しやすくしています。</p></article>
+          <article class="tech-card" data-reveal><h3>Canvasレイヤー表示</h3><p>本デモはCanvas図形でレイヤー表現。実運用ではパーツPNGを同じレイヤー構造に差し替えできます。</p></article>
+          <article class="tech-card" data-reveal><h3>決済なし注文</h3><p>注文ID、デザイン詳細、プレビュー画像、顧客情報、金額を保存し、確認メールを送ります。</p></article>
+          <article class="tech-card" data-reveal><h3>管理ステータス</h3><p>新規受付、入金確認済み、製作中、発送済みなどをスタッフが更新できます。</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a class="wordmark" href="#top">KOSHIEN CRAFT<span>ORDER GLOVE</span></a>
+        <p class="muted">野球グローブのカスタムオーダー受付サイト。</p>
+      </div>
+      <p class="muted">© 2026 KOSHIEN CRAFT. Order simulation prototype.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+

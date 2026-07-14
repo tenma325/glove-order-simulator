@@ -1,0 +1,18 @@
+# Local/server secrets
+api/config.php
+.env
+*.env
+
+# Runtime uploads generated on server
+uploads/orders/*
+!uploads/orders/.gitkeep
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+tmp/
